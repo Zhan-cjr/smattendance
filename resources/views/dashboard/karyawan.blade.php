@@ -652,6 +652,7 @@
         </div>
 
         {{-- ===== RETAIL OPENING & CLOSING CHECKLIST BANNER ===== --}}
+        @if (($karyawan->absen_qrcode_only ?? 0) != 1)
         <div class="px-4 mt-4">
             <a href="{{ route('checklist.index') }}" class="block p-3.5 rounded-2xl text-white shadow-sm hover:brightness-105 active:scale-[0.99] transition-all text-decoration-none relative overflow-hidden"
                style="background: linear-gradient(135deg, {{ $t['primary'] ?? '#115e59' }} 0%, {{ $t['primary_dark'] ?? '#134e4a' }} 55%, #0f172a 100%); border: 1px solid rgba({{ $t['primary_rgb'] ?? '50, 116, 94' }}, 0.4);">
@@ -675,6 +676,7 @@
                 </div>
             </a>
         </div>
+        @endif
 
         {{-- ===== QUICK APP GRID (8 APPS) ===== --}}
         <div class="px-4 mt-4">
