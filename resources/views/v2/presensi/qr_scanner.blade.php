@@ -247,6 +247,61 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    function showMobileScanAlert(data) {
+        const k = data.karyawan || {};
+        const isOk = !!data.status;
+        const avatarHtml = k.foto
+            ? `<img src="${k.foto}" alt="" style="width:84px;height:84px;border-radius:18px;object-fit:cover;border:3px solid ${isOk ? '#10b981' : '#ef4444'};margin:0 auto 10px auto;display:block;">`
+            : `<div style="width:76px;height:76px;border-radius:18px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin:0 auto 10px auto;font-size:32px;color:#64748b;"><i class="ti ti-user"></i></div>`;
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                html: `
+                    <div style="text-align:center;padding-top:4px;">
+                        ${avatarHtml}
+                        <div style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;background:${isOk ? '#dcfce7' : '#fee2e2'};color:${isOk ? '#166534' : '#991b1b'};">
+                            ${isOk ? '✓ PRESENSI BERHASIL' : '✕ GAGAL / DITOLAK'}
+                        </div>
+                        <h3 style="font-size:17px;font-weight:800;color:#0f172a;margin:4px 0 2px 0;">${k.nama || 'Tidak Dikenal'}</h3>
+                        <p style="font-size:12px;color:#64748b;margin:0 0 10px 0;">${k.nik ? 'NIK: ' + k.nik + ' &bull; ' : ''}${k.departemen || ''}</p>
+                        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:12px;text-align:left;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="color:#64748b;">Jenis Absen</span><strong style="color:#0f172a;">${k.type_label || '-'}</strong></div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="color:#64748b;">Jam Scan</span><strong style="color:#0f172a;">${k.jam_scan || '-'}</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">Status</span><strong style="color:${isOk ? '#059669' : '#dc2626'};">${k.ket_status || (isOk ? 'Tercatat' : '-')}</strong></div>
+                        </div>
+                        <p style="font-size:11.5px;font-weight:600;color:${isOk ? '#059669' : '#dc2626'};margin:10px 0 0 0;">${data.message || ''}</p>
+                    </div>
+                `,
+                confirmButtonText: 'Scan Berikutnya',
+                confirmButtonColor: isOk ? '#059669' : '#dc2626',
+                timer: 3800,
+                timerProgressBar: true
+            });
+        }
+    }
+
+    function prependRecentScan(k) {
+        const list = document.getElementById('recentScansList');
+        if (!list || !k || !k.nama) return;
+        const emptyMsg = list.querySelector('p.text-center');
+        if (emptyMsg) emptyMsg.remove();
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200';
+        item.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                    ${k.foto ? `<img src="${k.foto}" alt="" class="w-full h-full object-cover">` : `<i class="ti ti-user text-slate-400"></i>`}
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-800 truncate">${k.nama}</p>
+                    <p class="text-[10.5px] text-slate-500 truncate">${k.departemen || '-'} &bull; ${k.type_label || ''}</p>
+                </div>
+            </div>
+            <span class="text-[11px] font-mono font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-lg shrink-0">${(k.jam_scan || '-').slice(0, 5)}</span>
+        `;
+        list.prepend(item);
+    }
+
     async function submitQr(qrText) {
         if (isProcessing) return;
         const now = Date.now();
@@ -269,11 +324,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await res.json();
             playBeep(!!data.status);
             showScanResult(data);
+            showMobileScanAlert(data);
+            if (data.status && data.karyawan) {
+                prependRecentScan(data.karyawan);
+            }
         } catch (e) {
             playBeep(false);
-            showScanResult({ status: false, message: 'Gagal terhubung ke server.' });
+            const errData = { status: false, message: 'Gagal terhubung ke server.' };
+            showScanResult(errData);
+            showMobileScanAlert(errData);
         } finally {
-            setTimeout(() => { isProcessing = false; }, 1200);
+            setTimeout(() => { isProcessing = false; }, 1500);
         }
     }
 
@@ -285,7 +346,15 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             await html5QrCode.start(
                 { facingMode: 'environment' },
-                { fps: 12, qrbox: { width: 230, height: 230 } },
+                {
+                    fps: 15,
+                    qrbox: function(viewfinderWidth, viewfinderHeight) {
+                        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                        const boxSize = Math.floor(minEdge * 0.78);
+                        return { width: boxSize, height: boxSize };
+                    },
+                    aspectRatio: 1.0
+                },
                 (decodedText) => submitQr(decodedText),
                 () => {}
             );

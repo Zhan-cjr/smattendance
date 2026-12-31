@@ -186,11 +186,12 @@ class QrPresensiController extends Controller
             abort(403, 'Anda tidak memiliki izin untuk mengakses QR Scanner Absensi.');
         }
 
+        $user = auth()->user();
         $setting = Pengaturanumum::where('id', 1)->first();
         $timezone = $setting->timezone ?? config('app.timezone');
         $today = Carbon::now($timezone)->format('Y-m-d');
 
-        $recentScans = Presensi::where('presensi.tanggal', $today)
+        $query = Presensi::where('presensi.tanggal', $today)
             ->join('karyawan', 'presensi.nik', '=', 'karyawan.nik')
             ->leftJoin('departemen', 'karyawan.kode_dept', '=', 'departemen.kode_dept')
             ->leftJoin('jabatan', 'karyawan.kode_jabatan', '=', 'jabatan.kode_jabatan')
@@ -198,11 +199,31 @@ class QrPresensiController extends Controller
                 'presensi.*',
                 'karyawan.nama_karyawan',
                 'karyawan.foto',
+                'karyawan.kode_cabang',
                 'departemen.nama_dept',
                 'jabatan.nama_jabatan'
-            )
-            ->orderBy('presensi.updated_at', 'desc')
-            ->limit(10)
+            );
+
+        if (!$user->isSuperAdmin()) {
+            $cabangCodes = method_exists($user, 'getCabangCodes') ? $user->getCabangCodes() : [];
+            if (empty($cabangCodes)) {
+                $uk = Userkaryawan::where('id_user', $user->id)->first();
+                if ($uk) {
+                    $ownCabang = Karyawan::where('nik', $uk->nik)->value('kode_cabang');
+                    if ($ownCabang) {
+                        $cabangCodes = [$ownCabang];
+                    }
+                }
+            }
+            if (!empty($cabangCodes)) {
+                $query->whereIn('karyawan.kode_cabang', $cabangCodes);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        $recentScans = $query->orderBy('presensi.updated_at', 'desc')
+            ->limit(15)
             ->get();
 
         return view('v2.presensi.qr_scanner', [
@@ -225,19 +246,9 @@ class QrPresensiController extends Controller
             return response()->json(['status' => false, 'message' => 'Data QR Code kosong.'], 422);
         }
 
-        if (!str_starts_with($rawQr, 'SMATTQR:')) {
-            return response()->json(['status' => false, 'message' => 'Format QR Code bukan QR Absensi SMATT.'], 422);
-        }
-
-        try {
-            $decrypted = Crypt::decryptString(substr($rawQr, 8));
-            $payload = json_decode($decrypted, true);
-        } catch (\Throwable $e) {
-            return response()->json(['status' => false, 'message' => 'QR Code tidak valid atau rusak.'], 422);
-        }
-
-        if (!is_array($payload) || empty($payload['nik']) || empty($payload['type'])) {
-            return response()->json(['status' => false, 'message' => 'Struktur QR Code tidak dikenali.'], 422);
+        $payload = $this->parseToken($rawQr);
+        if (!$payload) {
+            return response()->json(['status' => false, 'message' => 'QR Code tidak valid atau bukan QR Absensi SMATT.'], 422);
         }
 
         $nik = $payload['nik'];
@@ -470,18 +481,52 @@ class QrPresensiController extends Controller
 
     private function buildToken(string $nik, string $type, string $mode, int $interval, ?string $kodeJamKerja = null): string
     {
-        $now = time();
-        $payload = [
-            'nik' => $nik,
-            'type' => $type,
-            'kode_jam_kerja' => $kodeJamKerja,
-            'mode' => $mode,
-            'iat' => $now,
-            'exp' => $mode === 'dynamic' ? ($now + $interval + 10) : null,
-            'nonce' => bin2hex(random_bytes(4)),
-        ];
+        // Compact HMAC-signed token (~50 chars) so QR blocks are large & super fast to scan
+        $exp = $mode === 'dynamic' ? base_convert((string) (time() + $interval + 15), 10, 36) : '0';
+        $m = $mode === 'dynamic' ? 'd' : 's';
+        $jk = $kodeJamKerja ?? '';
+        $body = "S1|{$nik}|{$type}|{$jk}|{$m}|{$exp}";
+        $sig = substr(hash_hmac('sha256', $body, (string) config('app.key')), 0, 12);
 
-        return 'SMATTQR:' . Crypt::encryptString(json_encode($payload));
+        return "{$body}|{$sig}";
+    }
+
+    private function parseToken(string $rawQr): ?array
+    {
+        if (str_starts_with($rawQr, 'S1|')) {
+            $parts = explode('|', $rawQr);
+            if (count($parts) !== 7) {
+                return null;
+            }
+            [$ver, $nik, $type, $jk, $m, $exp36, $sig] = $parts;
+            $body = "{$ver}|{$nik}|{$type}|{$jk}|{$m}|{$exp36}";
+            $expected = substr(hash_hmac('sha256', $body, (string) config('app.key')), 0, 12);
+            if (!hash_equals($expected, $sig)) {
+                return null;
+            }
+
+            return [
+                'nik' => $nik,
+                'type' => $type,
+                'kode_jam_kerja' => $jk !== '' ? $jk : null,
+                'mode' => $m === 'd' ? 'dynamic' : 'static',
+                'exp' => $m === 'd' ? (int) base_convert($exp36, 36, 10) : null,
+            ];
+        }
+
+        if (str_starts_with($rawQr, 'SMATTQR:')) {
+            try {
+                $decrypted = Crypt::decryptString(substr($rawQr, 8));
+                $payload = json_decode($decrypted, true);
+                if (is_array($payload) && !empty($payload['nik']) && !empty($payload['type'])) {
+                    return $payload;
+                }
+            } catch (\Throwable $e) {
+                return null;
+            }
+        }
+
+        return null;
     }
 
     private function resolveJamKerja(Karyawan $karyawan, string $tanggal): ?Jamkerja

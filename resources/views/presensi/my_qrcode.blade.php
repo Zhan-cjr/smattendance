@@ -133,11 +133,11 @@ document.addEventListener('DOMContentLoaded', function() {
         qrcodeBox.innerHTML = '';
         qrInstance = new QRCode(qrcodeBox, {
             text: token,
-            width: 220,
-            height: 220,
-            colorDark: '#0f172a',
+            width: 245,
+            height: 245,
+            colorDark: '#000000',
             colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
+            correctLevel: QRCode.CorrectLevel.L
         });
     }
 
