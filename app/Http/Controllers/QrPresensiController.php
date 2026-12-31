@@ -226,7 +226,10 @@ class QrPresensiController extends Controller
             ->limit(15)
             ->get();
 
-        return view('v2.presensi.qr_scanner', [
+        $agent = new \Jenssegers\Agent\Agent();
+        $viewName = $agent->isMobile() ? 'presensi.qr_scanner_mobile' : 'v2.presensi.qr_scanner';
+
+        return view($viewName, [
             'recentScans' => $recentScans,
             'qrMode' => $setting->qr_attendance_mode ?? 'dynamic',
         ]);
