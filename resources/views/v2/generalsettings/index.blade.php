@@ -640,6 +640,27 @@
                                     <option value="dark" @selected(($setting->mobile_theme_scheme ?? 'green') == 'dark')>Dark Night</option>
                                 </select>
                             </div>
+
+                            <!-- Pengaturan QR Code Absensi (Scan SPV) -->
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2 mt-2">
+                                <label for="qr_attendance_mode" class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+                                    <i class="ti ti-qrcode text-emerald-600"></i>
+                                    <span>Mode QR Code Absensi (Scan SPV)</span>
+                                </label>
+                                <select name="qr_attendance_mode" id="qr_attendance_mode"
+                                    onchange="document.getElementById('qr_interval_wrap').style.display = this.value === 'dynamic' ? '' : 'none';"
+                                    class="w-full h-8 px-2.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800">
+                                    <option value="dynamic" @selected(($setting->qr_attendance_mode ?? 'dynamic') == 'dynamic')>Dinamis (Berubah Tiap Waktu - Anti Titip Absen)</option>
+                                    <option value="static" @selected(($setting->qr_attendance_mode ?? 'dynamic') == 'static')>Statis (QR Tetap / Tidak Berubah)</option>
+                                </select>
+                                <div id="qr_interval_wrap" style="{{ ($setting->qr_attendance_mode ?? 'dynamic') === 'dynamic' ? '' : 'display: none;' }}" class="space-y-1">
+                                    <label for="qr_dynamic_interval" class="text-[10px] font-semibold text-slate-600 block">Interval Pergantian QR Dinamis (Detik)</label>
+                                    <input type="number" name="qr_dynamic_interval" id="qr_dynamic_interval" min="15" max="600"
+                                        value="{{ old('qr_dynamic_interval', $setting->qr_dynamic_interval ?? 60) }}"
+                                        class="w-full h-8 px-2.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800">
+                                    <span class="text-[10px] text-slate-500 block">Disarankan 60 detik agar cukup di-scan langsung namun mencegah screenshot/titip absen.</span>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Pengaturan Keamanan Login URL Admin -->

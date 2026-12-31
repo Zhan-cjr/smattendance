@@ -712,13 +712,15 @@
                     <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Lembur</span>
                 </a>
 
-                <!-- 4. Slip Gaji -->
-                <a href="{{ route('slipgaji.index') }}" class="app-tile">
-                    <div class="app-icon-box bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-transparent dark:border-teal-500/25">
-                        <i class="fa-solid fa-receipt"></i>
-                    </div>
-                    <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Slip Gaji</span>
-                </a>
+                <!-- 4. Scan QR (Menggantikan posisi Slip Gaji) -->
+                @if(auth()->user()->hasRole('super admin') || auth()->user()->can('presensi.qr_scanner'))
+                    <a href="{{ route('presensi.qr_scanner') }}" class="app-tile">
+                        <div class="app-icon-box bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-transparent dark:border-teal-500/25">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Scan QR</span>
+                    </a>
+                @endif
 
                 <!-- 5. Aktivitas -->
                 @can('aktivitaskaryawan.index')

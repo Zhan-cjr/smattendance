@@ -257,6 +257,7 @@ class KaryawanController extends Controller
                 'tanggal_masuk' => $request->tanggal_masuk,
                 'status_karyawan' => $request->status_karyawan,
                 'lock_location' => 1,
+                'absen_qrcode_only' => $request->has('absen_qrcode_only') ? 1 : 0,
                 'status_aktif_karyawan' => 1,
                 'rfid_uid' => $request->rfid_uid,
                 'password' => Hash::make('12345')
@@ -367,7 +368,8 @@ class KaryawanController extends Controller
                 'status_karyawan' => $request->status_karyawan,
                 'status_aktif_karyawan' => $request->status_aktif_karyawan,
                 'rfid_uid' => $request->rfid_uid,
-                'pin' => $request->pin
+                'pin' => $request->pin,
+                'absen_qrcode_only' => $request->has('absen_qrcode_only') ? 1 : 0
             ];
 
             $data = array_merge($data_karyawan, $data_foto);

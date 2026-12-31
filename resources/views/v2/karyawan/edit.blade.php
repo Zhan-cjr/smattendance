@@ -616,6 +616,20 @@
                     </label>
                 </div>
             </div>
+
+            <!-- Hanya Absen via QR Code Switch -->
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; grid-column: 1 / -1;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div>
+                        <h5 style="font-size: 12px; font-weight: 700; color: #1e293b; margin: 0;">Hanya Absen via QR Code (Scan SPV)</h5>
+                        <p style="font-size: 11px; color: #64748b; margin: 2px 0 0 0;">Jika aktif, karyawan ini hanya bisa absen dengan menunjukkan QR Code ke device/HP SPV (tidak bisa absen wajah/GPS mandiri)</p>
+                    </div>
+                    <label style="position: relative; display: inline-block; width: 44px; height: 24px; cursor: pointer; flex-shrink: 0;">
+                        <input type="checkbox" name="absen_qrcode_only" id="absen_qrcode_only_edit" value="1" {{ ($karyawan->absen_qrcode_only ?? 0) ? 'checked' : '' }} style="opacity: 0; width: 0; height: 0;">
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+            </div>
         </div>
     </div>
 

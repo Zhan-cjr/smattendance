@@ -644,6 +644,14 @@ Route::middleware('auth')->group(function () {
         }
         );
 
+        Route::controller(App\Http\Controllers\QrPresensiController::class)->group(function () {
+            Route::get('/presensi/my-qrcode', 'myQrCode')->name('presensi.my_qrcode');
+            Route::get('/presensi/my-qrcode/token', 'getQrToken')->name('presensi.my_qrcode.token');
+            Route::get('/presensi/my-qrcode/status', 'checkQrScanStatus')->name('presensi.my_qrcode.status');
+            Route::get('/presensi/qr-scanner', 'scannerIndex')->name('presensi.qr_scanner');
+            Route::post('/presensi/qr-scanner/process', 'processScan')->name('presensi.qr_scanner.process');
+        });
+
         Route::controller(PresensispcController::class)->group(function () {
             Route::get('/presensispc/create', 'create')->name('presensispc.create');
             Route::post('/presensispc/unlock', 'unlock')->name('presensispc.unlock');

@@ -300,6 +300,21 @@
                         <small class="text-muted">
                             Warna ini akan mengubah tampilan Sidebar, Tombol Primary, dan elemen utama lainnya.
                         </small>
+
+                        <hr class="my-3">
+                        <div class="form-group mb-2">
+                            <label for="qr_attendance_mode" style="font-weight: 600" class="form-label">Mode QR Code Absensi (Scan SPV)</label>
+                            <select class="form-select" name="qr_attendance_mode" id="qr_attendance_mode"
+                                onchange="document.getElementById('qr_interval_classic_wrap').style.display = this.value === 'dynamic' ? '' : 'none';">
+                                <option value="dynamic" @selected(($setting->qr_attendance_mode ?? 'dynamic') == 'dynamic')>Dinamis (Berubah Tiap Waktu - Anti Titip Absen)</option>
+                                <option value="static" @selected(($setting->qr_attendance_mode ?? 'dynamic') == 'static')>Statis (QR Tetap / Tidak Berubah)</option>
+                            </select>
+                        </div>
+                        <div id="qr_interval_classic_wrap" style="{{ ($setting->qr_attendance_mode ?? 'dynamic') === 'dynamic' ? '' : 'display: none;' }}" class="form-group mb-2">
+                            <label for="qr_dynamic_interval" class="form-label">Interval Pergantian QR Dinamis (Detik)</label>
+                            <input type="number" class="form-control" name="qr_dynamic_interval" id="qr_dynamic_interval" min="15" max="600"
+                                value="{{ old('qr_dynamic_interval', $setting->qr_dynamic_interval ?? 60) }}">
+                        </div>
                     </div>
                 </div>
                 <!-- Presensi -->

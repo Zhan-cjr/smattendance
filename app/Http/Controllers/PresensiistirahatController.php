@@ -33,6 +33,11 @@ class PresensiistirahatController extends Controller
         //Cek Presensi
         $presensi = Presensi::where('nik', $karyawan->nik)->where('tanggal', $hariini)->first();
 
+        if ($karyawan && ($karyawan->absen_qrcode_only ?? 0) == 1) {
+            $qrType = ($presensi && $presensi->istirahat_in && !$presensi->istirahat_out) ? 'istirahat_out' : 'istirahat_in';
+            return redirect()->route('presensi.my_qrcode', ['type' => $qrType]);
+        }
+
         if (!$presensi) {
             return Redirect::back()->with(messageError('Anda belum melakukan presensi masuk'));
         }

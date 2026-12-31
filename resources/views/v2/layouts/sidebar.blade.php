@@ -443,6 +443,18 @@
                                 </a>
                             </div>
                             @endcan
+
+                            @if(auth()->user()->hasRole('super admin') || auth()->user()->can('presensi.qr_scanner'))
+                            <div class="sidebar-tree-branch">
+                                <a href="{{ route('presensi.qr_scanner') }}" 
+                                   class="w-full flex items-center justify-between px-2.5 py-1 text-xs rounded-lg transition duration-150 {{ request()->is('presensi/qr-scanner*') ? 'bg-white/20 text-white font-semibold' : 'text-white/75 hover:text-white hover:bg-white/10 font-medium' }}">
+                                    <span>QR Scanner Absensi</span>
+                                    @if(request()->is('presensi/qr-scanner*'))
+                                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-white/80"></i>
+                                    @endif
+                                </a>
+                            </div>
+                            @endif
                         </div>
                     </div>
                     @endif

@@ -314,6 +314,14 @@ class PresensiController extends Controller
             }
         }
 
+        if ($karyawan && ($karyawan->absen_qrcode_only ?? 0) == 1) {
+            $qrType = ($presensi != null && $presensi->jam_in != null && $presensi->jam_out == null) ? 'pulang' : 'masuk';
+            return redirect()->route('presensi.my_qrcode', [
+                'type' => $qrType,
+                'kode_jam_kerja' => $jamkerja->kode_jam_kerja,
+            ]);
+        }
+
         $multi_lokasi = $general_setting->multi_lokasi;
 
         // Jika lock_location = 0, karyawan bisa absen dimana saja, tidak perlu pilih cabang
