@@ -124,6 +124,24 @@
                                 <span>{{ $lateLabel }}</span>
                             </span>
                         </div>
+
+                        <!-- Break Times (Istirahat & Istirahat Lembur) -->
+                        @if(!empty($row->istirahat_in) || !empty($row->istirahat_out) || !empty($row->istirahatlembur_in) || !empty($row->istirahatlembur_out))
+                            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+                                @if(!empty($row->istirahat_in) || !empty($row->istirahat_out))
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800 text-[10px] font-bold text-amber-700 dark:text-amber-300 font-mono">
+                                        <i class="fa-solid fa-mug-hot text-[9px]"></i>
+                                        <span>Ist: {{ $row->istirahat_in ? \Carbon\Carbon::parse($row->istirahat_in)->format('H:i') : '--:--' }} - {{ $row->istirahat_out ? \Carbon\Carbon::parse($row->istirahat_out)->format('H:i') : '...' }}</span>
+                                    </span>
+                                @endif
+                                @if(!empty($row->istirahatlembur_in) || !empty($row->istirahatlembur_out))
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 border border-purple-200/70 dark:border-purple-800 text-[10px] font-bold text-purple-700 dark:text-purple-300 font-mono">
+                                        <i class="fa-solid fa-business-time text-[9px]"></i>
+                                        <span>Ist. Lembur: {{ $row->istirahatlembur_in ? \Carbon\Carbon::parse($row->istirahatlembur_in)->format('H:i') : '--:--' }} - {{ $row->istirahatlembur_out ? \Carbon\Carbon::parse($row->istirahatlembur_out)->format('H:i') : '...' }}</span>
+                                    </span>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                 </div>
             @empty
