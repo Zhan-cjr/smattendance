@@ -3,7 +3,7 @@
 
 @section('header_left')
     <a href="{{ route('dashboard.index') }}" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white active:scale-95 transition">
-        <i class="ti ti-arrow-left text-lg"></i>
+        <i class="fa-solid fa-arrow-left text-base"></i>
     </a>
 @endsection
 
@@ -64,33 +64,72 @@
         </form>
     </div>
 
-    <!-- Branch-Filtered Today's Scans -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <h3 class="text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-3">
-            Riwayat Cabang Hari Ini
-        </h3>
-        <div id="recentScansList" class="space-y-2.5 max-h-64 overflow-y-auto">
+    <!-- Branch-Filtered Today's Scans (Card Style matching Riwayat Kehadiran) -->
+    <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">
+                Riwayat Cabang Hari Ini
+            </h3>
+            <span class="text-[11px] font-bold text-slate-400">{{ $recentScans->count() }} Karyawan</span>
+        </div>
+
+        <div id="recentScansList" class="space-y-2.5">
             @forelse($recentScans as $row)
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-full bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 overflow-hidden shrink-0 flex items-center justify-center">
-                            @if(!empty($row->foto) && \Illuminate\Support\Facades\Storage::disk('public')->exists('/karyawan/' . $row->foto))
-                                <img src="{{ getfotoKaryawan($row->foto) }}" alt="" class="w-full h-full object-cover">
-                            @else
-                                <i class="ti ti-user text-slate-400"></i>
-                            @endif
+                @php
+                    $jamIn = $row->jam_in ? \Carbon\Carbon::parse($row->jam_in)->format('H:i') : '--:--';
+                    $jamOut = $row->jam_out ? \Carbon\Carbon::parse($row->jam_out)->format('H:i') : 'Belum Pulang';
+                    $isLate = false;
+                    $lateLabel = 'Tepat Waktu';
+                    if ($row->jam_in && $row->jadwal_masuk) {
+                        $inDt = \Carbon\Carbon::parse($row->jam_in);
+                        $schedDt = \Carbon\Carbon::parse($row->tanggal . ' ' . $row->jadwal_masuk);
+                        if ($inDt->gt($schedDt)) {
+                            $isLate = true;
+                            $lateLabel = 'Terlambat ' . $schedDt->diffInMinutes($inDt) . 'm';
+                        }
+                    }
+                @endphp
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center gap-3">
+                    <!-- Employee Photo -->
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center">
+                        @if(!empty($row->foto) && \Illuminate\Support\Facades\Storage::disk('public')->exists('/karyawan/' . $row->foto))
+                            <img src="{{ getfotoKaryawan($row->foto) }}" alt="" class="w-full h-full object-cover">
+                        @else
+                            <i class="fa-solid fa-user text-slate-400 text-lg"></i>
+                        @endif
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-[13px] font-extrabold text-slate-900 dark:text-white truncate">{{ $row->nama_karyawan }}</h4>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                                Hadir
+                            </span>
                         </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-800 dark:text-white truncate">{{ $row->nama_karyawan }}</p>
-                            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">{{ $row->nama_dept ?? '-' }}</p>
+
+                        <!-- Shift Pill -->
+                        <div>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 border border-blue-200/70 dark:border-blue-800 text-[10px] font-bold text-blue-700 dark:text-blue-300">
+                                <i class="fa-regular fa-clock text-[9px]"></i>
+                                <span>{{ $row->nama_jam_kerja ?? 'SHIFT' }} ({{ $row->jadwal_masuk ? substr($row->jadwal_masuk, 0, 5) : '--:--' }} - {{ $row->jadwal_pulang ? substr($row->jadwal_pulang, 0, 5) : '--:--' }})</span>
+                            </span>
+                        </div>
+
+                        <!-- Check-in / Check-out & Status -->
+                        <div class="flex items-center justify-between text-[11px] pt-0.5">
+                            <span class="font-bold text-slate-700 dark:text-slate-300 font-mono">{{ $jamIn }} &ndash; {{ $jamOut }}</span>
+                            <span class="inline-flex items-center gap-1 font-bold {{ $isLate ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400' }}">
+                                <i class="fa-solid {{ $isLate ? 'fa-clock' : 'fa-circle-check' }} text-[10px]"></i>
+                                <span>{{ $lateLabel }}</span>
+                            </span>
                         </div>
                     </div>
-                    <span class="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg shrink-0">
-                        {{ $row->jam_in ? \Carbon\Carbon::parse($row->jam_in)->format('H:i') : '-' }}
-                    </span>
                 </div>
             @empty
-                <p class="text-xs text-slate-400 text-center py-4">Belum ada data presensi cabang hari ini.</p>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-center">
+                    <p class="text-xs text-slate-400">Belum ada data presensi cabang hari ini.</p>
+                </div>
             @endforelse
         </div>
     </div>

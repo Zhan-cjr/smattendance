@@ -195,13 +195,17 @@ class QrPresensiController extends Controller
             ->join('karyawan', 'presensi.nik', '=', 'karyawan.nik')
             ->leftJoin('departemen', 'karyawan.kode_dept', '=', 'departemen.kode_dept')
             ->leftJoin('jabatan', 'karyawan.kode_jabatan', '=', 'jabatan.kode_jabatan')
+            ->leftJoin('presensi_jamkerja', 'presensi.kode_jam_kerja', '=', 'presensi_jamkerja.kode_jam_kerja')
             ->select(
                 'presensi.*',
                 'karyawan.nama_karyawan',
                 'karyawan.foto',
                 'karyawan.kode_cabang',
                 'departemen.nama_dept',
-                'jabatan.nama_jabatan'
+                'jabatan.nama_jabatan',
+                'presensi_jamkerja.nama_jam_kerja',
+                'presensi_jamkerja.jam_masuk as jadwal_masuk',
+                'presensi_jamkerja.jam_pulang as jadwal_pulang'
             );
 
         if (!$user->isSuperAdmin()) {
