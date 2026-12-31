@@ -229,6 +229,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/karyawan/import', 'import_proses')->name('karyawan.import_proses')->can('karyawan.create');
             Route::get('/karyawan/{nik}/edit', 'edit')->name('karyawan.edit')->can('karyawan.edit');
             Route::put('/karyawan/{nik}', 'update')->name('karyawan.update')->can('karyawan.edit');
+            Route::post('/karyawan/{nik}/reset-device', 'resetDevice')->name('karyawan.reset_device')->can('karyawan.edit');
             Route::delete('/karyawan/{nik}', 'destroy')->name('karyawan.delete')->can('karyawan.delete');
             Route::get('/karyawan/{nik}/show', 'show')->name('karyawan.show')->can('karyawan.show');
             Route::get('/karyawan/{nik}/setjamkerja', 'setjamkerja')->name('karyawan.setjamkerja')->can('karyawan.setjamkerja');

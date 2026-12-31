@@ -13,6 +13,17 @@
 @section('content')
 <div class="px-4 pt-2 pb-24 max-w-md mx-auto space-y-4">
 
+    <!-- SPV GPS Geofence Status Banner -->
+    <div id="spvGpsBanner" class="px-3.5 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 text-xs font-bold text-amber-800 dark:text-amber-200">
+        <div class="flex items-center gap-2 min-w-0">
+            <i id="spvGpsIcon" class="fa-solid fa-location-crosshairs animate-pulse shrink-0"></i>
+            <span id="spvGpsText" class="truncate">Mendeteksi lokasi GPS SPV...</span>
+        </div>
+        <button type="button" id="btnRefreshGps" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-800 text-[10px] font-extrabold shrink-0 cursor-pointer">
+            Refresh
+        </button>
+    </div>
+
     <!-- Scan Method Selector -->
     <div class="bg-white dark:bg-slate-900 rounded-2xl p-1.5 border border-slate-200/80 dark:border-slate-800 shadow-xs grid grid-cols-2 gap-1.5">
         <button type="button" id="btnModeCamera"
@@ -172,6 +183,40 @@ document.addEventListener('DOMContentLoaded', function() {
     let isProcessing = false;
     let lastDecoded = '';
     let lastDecodedAt = 0;
+    let spvLokasi = '';
+
+    const gpsBanner = document.getElementById('spvGpsBanner');
+    const gpsIcon = document.getElementById('spvGpsIcon');
+    const gpsText = document.getElementById('spvGpsText');
+
+    function initSpvGeolocation() {
+        if (!navigator.geolocation) {
+            if (gpsText) gpsText.textContent = 'Browser tidak mendukung GPS.';
+            return;
+        }
+        navigator.geolocation.watchPosition(
+            (pos) => {
+                spvLokasi = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+                if (gpsBanner) {
+                    gpsBanner.className = 'px-3.5 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-200';
+                }
+                if (gpsIcon) gpsIcon.className = 'fa-solid fa-location-dot text-emerald-600 shrink-0';
+                if (gpsText) gpsText.textContent = `GPS Aktif (Akurasi ~${Math.round(pos.coords.accuracy)}m)`;
+            },
+            (err) => {
+                spvLokasi = '';
+                if (gpsBanner) {
+                    gpsBanner.className = 'px-3.5 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-2 text-xs font-bold text-rose-800 dark:text-rose-200';
+                }
+                if (gpsIcon) gpsIcon.className = 'fa-solid fa-triangle-exclamation text-rose-600 shrink-0';
+                if (gpsText) gpsText.textContent = 'GPS mati / izin lokasi ditolak.';
+            },
+            { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+        );
+    }
+    initSpvGeolocation();
+    const btnRefreshGps = document.getElementById('btnRefreshGps');
+    if (btnRefreshGps) btnRefreshGps.addEventListener('click', initSpvGeolocation);
 
     function playBeep(success = true) {
         try {
@@ -265,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrfToken
                 },
-                body: JSON.stringify({ qr_data: qrText })
+                body: JSON.stringify({ qr_data: qrText, spv_lokasi: spvLokasi })
             });
             const data = await res.json();
             playBeep(!!data.status);

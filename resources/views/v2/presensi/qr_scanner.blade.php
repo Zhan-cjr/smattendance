@@ -185,6 +185,15 @@ document.addEventListener('DOMContentLoaded', function() {
     let isProcessing = false;
     let lastDecoded = '';
     let lastDecodedAt = 0;
+    let spvLokasi = '';
+
+    if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(
+            (pos) => { spvLokasi = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`; },
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 15000, timeout: 15000 }
+        );
+    }
 
     function playBeep(success = true) {
         try {
@@ -319,7 +328,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrfToken
                 },
-                body: JSON.stringify({ qr_data: qrText })
+                body: JSON.stringify({ qr_data: qrText, spv_lokasi: spvLokasi })
             });
             const data = await res.json();
             playBeep(!!data.status);

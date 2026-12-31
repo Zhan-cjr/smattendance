@@ -629,6 +629,22 @@
                         <span class="custom-switch-slider"></span>
                     </label>
                 </div>
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <span id="deviceLockStatusText" style="font-size: 11px; font-weight: 600; color: {{ ($hasBoundDevice ?? false) ? '#047857' : '#64748b' }};">
+                        @if($hasBoundDevice ?? false)
+                            🔒 Terikat pada 1 perangkat HP (Device Lock Aktif)
+                        @else
+                            🔓 Belum terikat perangkat HP
+                        @endif
+                    </span>
+                    @if($hasBoundDevice ?? false)
+                        <button type="button" id="btnResetDeviceKaryawan"
+                                data-url="{{ route('karyawan.reset_device', Crypt::encrypt($karyawan->nik)) }}"
+                                style="padding: 5px 10px; font-size: 11px; font-weight: 700; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer;">
+                            Reset Perangkat
+                        </button>
+                    @endif
+                </div>
             </div>
 
             <!-- Berikan Akses Scanner QR (SPV / Leader) Switch -->
@@ -813,6 +829,34 @@ $(function() {
 
         const $btn = $("#btnUpdateKaryawan");
         $btn.prop('disabled', true).html('<div style="width: 16px; height: 16px; border: 2px solid #ffffff; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block;"></div><span>Menyimpan...</span>');
+    });
+
+    $("#btnResetDeviceKaryawan").on("click", function() {
+        const $btn = $(this);
+        const url = $btn.data("url");
+        if (!url) return;
+        $btn.prop("disabled", true).text("Mereset...");
+        $.ajax({
+            url: url,
+            type: "POST",
+            data: { _token: "{{ csrf_token() }}" },
+            success: function(res) {
+                if (res.status) {
+                    $("#deviceLockStatusText").css("color", "#64748b").text("🔓 Belum terikat perangkat HP");
+                    $btn.remove();
+                    if (typeof Swal !== "undefined") {
+                        Swal.fire({ icon: "success", title: "Berhasil", text: res.message, timer: 2500, showConfirmButton: false });
+                    }
+                } else {
+                    $btn.prop("disabled", false).text("Reset Perangkat");
+                    alert(res.message || "Gagal mereset perangkat");
+                }
+            },
+            error: function() {
+                $btn.prop("disabled", false).text("Reset Perangkat");
+                alert("Terjadi kesalahan saat mereset perangkat.");
+            }
+        });
     });
 });
 </script>

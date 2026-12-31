@@ -13,5 +13,6 @@ class EncryptCookies extends Middleware
      */
     protected $except = [
         'smatt_user_mobile_scheme',
+        'smatt_device_token',
     ];
 }

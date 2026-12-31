@@ -541,6 +541,7 @@
                 <form action="{{ route('login') }}" method="POST" id="mobileLoginForm" class="space-y-3.5">
                     @csrf
                     <input type="hidden" name="mobile_theme_scheme" id="selected_mobile_theme_scheme" value="">
+                    <input type="hidden" name="device_token" id="smatt_device_token" value="">
 
                     <!-- Username / NIK / Email -->
                     <div class="space-y-1">
@@ -729,6 +730,22 @@
             const lampStatusText = document.getElementById('lampStatusText');
             const swatches = document.querySelectorAll('.color-swatch');
             const hiddenThemeInput = document.getElementById('selected_mobile_theme_scheme');
+            const hiddenDeviceInput = document.getElementById('smatt_device_token');
+
+            // Persistent Device Token for QR-only Employee Device Lock
+            (function initDeviceToken() {
+                try {
+                    let token = localStorage.getItem('smatt_device_token');
+                    if (!token) {
+                        token = (window.crypto && crypto.randomUUID)
+                            ? crypto.randomUUID()
+                            : ('dev-' + Math.random().toString(36).slice(2) + Date.now().toString(36));
+                        localStorage.setItem('smatt_device_token', token);
+                    }
+                    document.cookie = `smatt_device_token=${encodeURIComponent(token)}; path=/; max-age=315360000; SameSite=Lax`;
+                    if (hiddenDeviceInput) hiddenDeviceInput.value = token;
+                } catch (e) {}
+            })();
             const activeThemeBadge = document.getElementById('activeThemeBadge');
             const metaThemeColor = document.getElementById('metaThemeColor');
 

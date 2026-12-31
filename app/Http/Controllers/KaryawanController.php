@@ -298,6 +298,7 @@ class KaryawanController extends Controller
         $userKaryawan = Userkaryawan::where('nik', $nik)->first();
         $linkedUser = $userKaryawan ? User::find($userKaryawan->id_user) : null;
         $data['canScanQrPresensi'] = $linkedUser ? $linkedUser->can('presensi.qr_scanner') : false;
+        $data['hasBoundDevice'] = $linkedUser && !empty($linkedUser->device_token);
         return view(session('admin_theme', 'v2') === 'v2' ? 'v2.karyawan.edit' : 'datamaster.karyawan.edit', $data);
     }
 
@@ -433,6 +434,28 @@ class KaryawanController extends Controller
         } catch (\Exception $e) {
             return Redirect::back()->with(messageError($e->getMessage()));
         }
+    }
+
+    public function resetDevice($nik)
+    {
+        $nik = Crypt::decrypt($nik);
+        $userKaryawan = Userkaryawan::where('nik', $nik)->first();
+        if (!$userKaryawan) {
+            return response()->json(['status' => false, 'message' => 'Akun user karyawan tidak ditemukan.'], 404);
+        }
+
+        $linkedUser = User::find($userKaryawan->id_user);
+        if (!$linkedUser) {
+            return response()->json(['status' => false, 'message' => 'Akun user tidak ditemukan.'], 404);
+        }
+
+        $linkedUser->device_token = null;
+        $linkedUser->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Perangkat berhasil direset. Karyawan dapat login ulang di HP baru.',
+        ]);
     }
 
     public function lockunlockjamkerja($nik)

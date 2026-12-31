@@ -294,6 +294,7 @@ class QrPresensiController extends Controller
                 'departemen.nama_dept',
                 'cabang.nama_cabang',
                 'cabang.lokasi_cabang',
+                'cabang.radius_cabang',
                 'cabang.timezone'
             )
             ->first();
@@ -311,6 +312,36 @@ class QrPresensiController extends Controller
         $today = $now->format('Y-m-d');
         $jamPresensi = $now->format('Y-m-d H:i:s');
         $lokasiCabang = $karyawan->lokasi_cabang ?: 'QR-SCAN-SPV';
+
+        // Enforce branch geofence on SPV scanner device (unless Super Admin)
+        $spvLokasi = trim((string) $request->input('spv_lokasi', ''));
+        if (!auth()->user()->isSuperAdmin()) {
+            if ($spvLokasi === '' || !str_contains($spvLokasi, ',')) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Lokasi GPS perangkat SPV belum terdeteksi. Aktifkan GPS dan izinkan akses lokasi untuk melakukan scan.',
+                ], 422);
+            }
+
+            if (!empty($karyawan->lokasi_cabang) && str_contains($karyawan->lokasi_cabang, ',')) {
+                [$latSpv, $lngSpv] = array_map('trim', explode(',', $spvLokasi));
+                [$latCabang, $lngCabang] = array_map('trim', explode(',', $karyawan->lokasi_cabang));
+                if (is_numeric($latSpv) && is_numeric($lngSpv) && is_numeric($latCabang) && is_numeric($lngCabang)) {
+                    $jarak = hitungjarak($latCabang, $lngCabang, $latSpv, $lngSpv);
+                    $radiusMeters = round($jarak['meters']);
+                    $maxRadius = (int) ($karyawan->radius_cabang ?? 50);
+                    if ($maxRadius > 0 && $radiusMeters > $maxRadius) {
+                        return response()->json([
+                            'status' => false,
+                            'message' => "Lokasi SPV berada di luar radius cabang {$karyawan->nama_cabang} ({$radiusMeters}m / maks {$maxRadius}m). Scan QR hanya diizinkan di area cabang.",
+                        ], 422);
+                    }
+                }
+            }
+            $lokasiCabang = $spvLokasi;
+        } elseif ($spvLokasi !== '') {
+            $lokasiCabang = $spvLokasi;
+        }
 
         $photoUrl = null;
         if (!empty($karyawan->foto) && Storage::disk('public')->exists('/karyawan/' . $karyawan->foto)) {
