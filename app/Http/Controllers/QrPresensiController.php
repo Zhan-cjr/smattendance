@@ -193,6 +193,7 @@ class QrPresensiController extends Controller
 
         $query = Presensi::where('presensi.tanggal', $today)
             ->join('karyawan', 'presensi.nik', '=', 'karyawan.nik')
+            ->where('karyawan.absen_qrcode_only', 1)
             ->leftJoin('departemen', 'karyawan.kode_dept', '=', 'departemen.kode_dept')
             ->leftJoin('jabatan', 'karyawan.kode_jabatan', '=', 'jabatan.kode_jabatan')
             ->leftJoin('presensi_jamkerja', 'presensi.kode_jam_kerja', '=', 'presensi_jamkerja.kode_jam_kerja')
