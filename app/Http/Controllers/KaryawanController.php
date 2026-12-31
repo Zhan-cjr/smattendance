@@ -27,6 +27,7 @@ use App\Imports\KaryawanImport;
 use App\Exports\TemplateKaryawanExport;
 use App\Exports\KaryawanExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Spatie\Permission\Models\Permission;
 
 class KaryawanController extends Controller
 {
@@ -294,6 +295,9 @@ class KaryawanController extends Controller
         $data['departemen'] = $user->getDepartemen();
         $data['jabatan'] = Jabatan::orderBy('kode_jabatan')->get();
         $data['status_karyawan'] = Statuskaryawan::orderBy('kode_status_karyawan')->get();
+        $userKaryawan = Userkaryawan::where('nik', $nik)->first();
+        $linkedUser = $userKaryawan ? User::find($userKaryawan->id_user) : null;
+        $data['canScanQrPresensi'] = $linkedUser ? $linkedUser->can('presensi.qr_scanner') : false;
         return view(session('admin_theme', 'v2') === 'v2' ? 'v2.karyawan.edit' : 'datamaster.karyawan.edit', $data);
     }
 
@@ -377,9 +381,20 @@ class KaryawanController extends Controller
             if ($simpan) {
                 $user_karyawan = Userkaryawan::where('nik', $nik)->first();
                 if ($user_karyawan) {
-                    User::where('id', $user_karyawan->id_user)->update([
-                        'name' => $request->nama_karyawan
-                    ]);
+                    $linkedUser = User::find($user_karyawan->id_user);
+                    if ($linkedUser) {
+                        $linkedUser->update([
+                            'name' => $request->nama_karyawan
+                        ]);
+                        $qrPerm = Permission::firstOrCreate(['name' => 'presensi.qr_scanner', 'guard_name' => 'web']);
+                        if ($request->has('can_scan_qr_presensi')) {
+                            $linkedUser->givePermissionTo($qrPerm);
+                        } else {
+                            if ($linkedUser->hasDirectPermission($qrPerm)) {
+                                $linkedUser->revokePermissionTo($qrPerm);
+                            }
+                        }
+                    }
                 }
 
                 if ($request->hasfile('foto')) {

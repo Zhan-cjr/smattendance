@@ -630,6 +630,20 @@
                     </label>
                 </div>
             </div>
+
+            <!-- Berikan Akses Scanner QR (SPV / Leader) Switch -->
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; grid-column: 1 / -1;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div>
+                        <h5 style="font-size: 12px; font-weight: 700; color: #1e293b; margin: 0;">Berikan Akses Scanner QR (SPV / Leader)</h5>
+                        <p style="font-size: 11px; color: #64748b; margin: 2px 0 0 0;">Jika aktif, akun karyawan ini berwenang membuka menu Scan QR untuk mengabsenkan karyawan lain</p>
+                    </div>
+                    <label style="position: relative; display: inline-block; width: 44px; height: 24px; cursor: pointer; flex-shrink: 0;">
+                        <input type="checkbox" name="can_scan_qr_presensi" id="can_scan_qr_presensi_edit" value="1" {{ ($canScanQrPresensi ?? false) ? 'checked' : '' }} style="opacity: 0; width: 0; height: 0;">
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+            </div>
         </div>
     </div>
 
