@@ -483,8 +483,6 @@
         </div>
     </div>
 
-</div>
-
 <!-- ================= MODAL CONTAINER ================= -->
 <div class="modal fade" id="modalCabangV2" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
