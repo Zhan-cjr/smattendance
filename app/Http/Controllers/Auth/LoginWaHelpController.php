@@ -71,7 +71,7 @@ class LoginWaHelpController extends Controller
         $message = "Halo *{$karyawan->nama_karyawan}* 👋\n\n"
             . "Berikut informasi akun login Anda di *{$appName}*:\n"
             . "• ID / NIK Karyawan: *{$loginId}*\n"
-            . "• Password: Jika password belum pernah diganti, silakan masukkan sama dengan ID/NIK (*{$loginId}*) atau default (*12345*).\n\n"
+            . "• Password: Jika password belum pernah diganti, silakan masukkan sama dengan ID/NIK (*{$loginId}*).\n\n"
             . "_Jika masih terkendala login, silakan hubungi Admin Pusat._";
 
         try {
