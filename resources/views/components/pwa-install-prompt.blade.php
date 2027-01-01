@@ -142,9 +142,17 @@
 </style>
 
 <script>
+    // Tangkap event beforeinstallprompt sedini mungkin (sering terpicu sebelum DOMContentLoaded)
+    window.__smattDeferredPrompt = window.__smattDeferredPrompt || null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        window.__smattDeferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('smatt:pwa-prompt-ready'));
+    });
+
     class PWAInstallPrompt {
         constructor() {
-            this.deferredPrompt = null;
+            this.deferredPrompt = window.__smattDeferredPrompt || null;
             this.installPromptShown = false;
             this.init();
         }
@@ -171,17 +179,26 @@
 
             console.log('PWA: Setting up event listeners...');
 
-            // Listen for beforeinstallprompt event
-            window.addEventListener('beforeinstallprompt', (e) => {
-                console.log('PWA: beforeinstallprompt event fired');
-                e.preventDefault();
-                this.deferredPrompt = e;
+            // Listen for early or late beforeinstallprompt event
+            if (window.__smattDeferredPrompt) {
+                this.deferredPrompt = window.__smattDeferredPrompt;
+                this.showInstallPrompt();
+            }
+
+            window.addEventListener('smatt:pwa-prompt-ready', () => {
+                this.deferredPrompt = window.__smattDeferredPrompt;
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) {
+                    installBtn.innerHTML = '<i class="bx bx-download"></i> Install';
+                }
                 this.showInstallPrompt();
             });
 
             // Listen for appinstalled event
             window.addEventListener('appinstalled', () => {
                 console.log('PWA: App was installed');
+                window.__smattDeferredPrompt = null;
+                this.deferredPrompt = null;
                 this.hideInstallPrompt();
                 this.showInstallSuccess();
             });
@@ -294,6 +311,7 @@
                 }
 
                 // Clear the deferredPrompt
+                window.__smattDeferredPrompt = null;
                 this.deferredPrompt = null;
                 this.hideInstallPrompt();
 
