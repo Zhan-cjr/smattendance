@@ -23,6 +23,14 @@ self.addEventListener('activate', event => {
     );
 });
 
+// Fetch event (network-first pass-through agar PWA memenuhi syarat installable)
+self.addEventListener('fetch', event => {
+    if (event.request.method !== 'GET') {
+        return;
+    }
+    event.respondWith(fetch(event.request));
+});
+
 // ==========================================
 // WEB PUSH NOTIFICATIONS EVENT LISTENER
 // ==========================================

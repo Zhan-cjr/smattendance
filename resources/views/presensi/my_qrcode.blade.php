@@ -63,12 +63,27 @@
             @endif
         </div>
 
-        <!-- QR Container -->
+        <!-- QR Container (Selalu Putih Terang meski mode gelap aktif) -->
         <div class="flex justify-center">
-            <div class="p-4 bg-white rounded-2xl border-2 border-slate-100 shadow-inner inline-flex items-center justify-center">
-                <div id="qrcodeBox"></div>
+            <div id="qrWhiteWrapper"
+                 class="p-4 rounded-2xl border-2 border-slate-200 shadow-inner inline-flex items-center justify-center"
+                 style="background-color: #ffffff !important; color-scheme: light !important; filter: none !important;">
+                <div id="qrcodeBox" style="background-color: #ffffff !important;"></div>
             </div>
         </div>
+        <style>
+            #qrWhiteWrapper,
+            html.dark #qrWhiteWrapper,
+            body.dark #qrWhiteWrapper,
+            #qrWhiteWrapper #qrcodeBox,
+            #qrWhiteWrapper canvas,
+            #qrWhiteWrapper img {
+                background-color: #ffffff !important;
+                color-scheme: light !important;
+                filter: none !important;
+                forced-color-adjust: none !important;
+            }
+        </style>
 
         <!-- Mode & Countdown Info -->
         <div class="space-y-1">

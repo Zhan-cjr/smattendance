@@ -1,11 +1,12 @@
 {
+    "id": "/",
     "name": "SM-Attendance GPS V2",
     "short_name": "SM-Attendance",
     "description": "Aplikasi Presensi GPS untuk Karyawan dengan Real-Time Location Tracking",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",
-    "theme_color": "#696cff",
+    "theme_color": "#0a5c41",
     "orientation": "portrait-primary",
     "scope": "/",
     "lang": "id",
@@ -14,40 +15,33 @@
         "business",
         "productivity"
     ],
-    "screenshots": [
-        {
-            "src": "/assets/img/icons/pwa/screenshot-1.png",
-            "sizes": "540x720",
-            "type": "image/png",
-            "form_factor": "narrow"
-        }
-    ],
     "shortcuts": [
         {
             "name": "Dashboard",
             "short_name": "Dashboard",
             "url": "/dashboard",
-            "icons": []
+            "icons": [
+                {
+                    "src": "/assets/img/icons/pwa/icon-96x96.png",
+                    "sizes": "96x96",
+                    "type": "image/png"
+                }
+            ]
         },
         {
             "name": "Absensi",
             "short_name": "Absensi",
             "url": "/presensi",
-            "icons": []
+            "icons": [
+                {
+                    "src": "/assets/img/icons/pwa/icon-96x96.png",
+                    "sizes": "96x96",
+                    "type": "image/png"
+                }
+            ]
         }
     ],
-        {
-            "src": "/assets/img/icons/pwa/icon-16x16.png",
-            "sizes": "16x16",
-            "type": "image/png",
-            "purpose": "any"
-        },
-        {
-            "src": "/assets/img/icons/pwa/icon-32x32.png",
-            "sizes": "32x32",
-            "type": "image/png",
-            "purpose": "any"
-        },
+    "icons": [
         {
             "src": "/assets/img/icons/pwa/icon-48x48.png",
             "sizes": "48x48",
@@ -79,14 +73,8 @@
             "purpose": "any"
         },
         {
-            "src": "/assets/img/icons/pwa/icon-167x167.png",
-            "sizes": "167x167",
-            "type": "image/png",
-            "purpose": "any"
-        },
-        {
-            "src": "/assets/img/icons/pwa/icon-180x180.png",
-            "sizes": "180x180",
+            "src": "/assets/img/icons/pwa/icon-192x192.png",
+            "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
@@ -94,7 +82,7 @@
             "src": "/assets/img/icons/pwa/icon-192x192.png",
             "sizes": "192x192",
             "type": "image/png",
-            "purpose": "any"
+            "purpose": "maskable"
         },
         {
             "src": "/assets/img/icons/pwa/icon-512x512.png",
@@ -103,14 +91,10 @@
             "purpose": "any"
         },
         {
-            "src": "/favicon.ico",
-            "sizes": "48x48",
-            "type": "image/x-icon",
-            "purpose": "any"
+            "src": "/assets/img/icons/pwa/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
         }
-    ],
-    "categories": [
-        "business",
-        "productivity"
     ]
 }

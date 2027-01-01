@@ -314,7 +314,9 @@ class QrPresensiController extends Controller
         $lokasiCabang = $karyawan->lokasi_cabang ?: 'QR-SCAN-SPV';
 
         // Enforce branch geofence on SPV scanner device (unless Super Admin)
+        // Mendukung cabang utama + cabang tambahan (kode_cabang_array) untuk karyawan multi-cabang
         $spvLokasi = trim((string) $request->input('spv_lokasi', ''));
+        $matchedCabangName = $karyawan->nama_cabang ?? '-';
         if (!auth()->user()->isSuperAdmin()) {
             if ($spvLokasi === '' || !str_contains($spvLokasi, ',')) {
                 return response()->json([
@@ -323,19 +325,51 @@ class QrPresensiController extends Controller
                 ], 422);
             }
 
-            if (!empty($karyawan->lokasi_cabang) && str_contains($karyawan->lokasi_cabang, ',')) {
-                [$latSpv, $lngSpv] = array_map('trim', explode(',', $spvLokasi));
-                [$latCabang, $lngCabang] = array_map('trim', explode(',', $karyawan->lokasi_cabang));
-                if (is_numeric($latSpv) && is_numeric($lngSpv) && is_numeric($latCabang) && is_numeric($lngCabang)) {
+            $extraBranches = is_array($karyawan->kode_cabang_array)
+                ? $karyawan->kode_cabang_array
+                : (json_decode((string) $karyawan->kode_cabang_array, true) ?: []);
+            $allowedBranchCodes = array_values(array_unique(array_filter(array_merge([$karyawan->kode_cabang], $extraBranches))));
+            $allowedCabangs = Cabang::whereIn('kode_cabang', $allowedBranchCodes)->get();
+
+            [$latSpv, $lngSpv] = array_map('trim', explode(',', $spvLokasi));
+            if (is_numeric($latSpv) && is_numeric($lngSpv) && $allowedCabangs->isNotEmpty()) {
+                $withinAnyBranch = false;
+                $hasCoordinateBranch = false;
+                $nearestBranchName = $karyawan->nama_cabang ?? '-';
+                $nearestDist = null;
+                $nearestMaxRadius = (int) ($karyawan->radius_cabang ?? 50);
+
+                foreach ($allowedCabangs as $cb) {
+                    if (empty($cb->lokasi_cabang) || !str_contains($cb->lokasi_cabang, ',')) {
+                        continue;
+                    }
+                    $hasCoordinateBranch = true;
+                    [$latCabang, $lngCabang] = array_map('trim', explode(',', $cb->lokasi_cabang));
+                    if (!is_numeric($latCabang) || !is_numeric($lngCabang)) {
+                        continue;
+                    }
                     $jarak = hitungjarak($latCabang, $lngCabang, $latSpv, $lngSpv);
                     $radiusMeters = round($jarak['meters']);
-                    $maxRadius = (int) ($karyawan->radius_cabang ?? 50);
-                    if ($maxRadius > 0 && $radiusMeters > $maxRadius) {
-                        return response()->json([
-                            'status' => false,
-                            'message' => "Lokasi SPV berada di luar radius cabang {$karyawan->nama_cabang} ({$radiusMeters}m / maks {$maxRadius}m). Scan QR hanya diizinkan di area cabang.",
-                        ], 422);
+                    $maxRadius = (int) ($cb->radius_cabang ?? 50);
+
+                    if ($maxRadius <= 0 || $radiusMeters <= $maxRadius) {
+                        $withinAnyBranch = true;
+                        $matchedCabangName = $cb->nama_cabang;
+                        break;
                     }
+
+                    if ($nearestDist === null || $radiusMeters < $nearestDist) {
+                        $nearestDist = $radiusMeters;
+                        $nearestBranchName = $cb->nama_cabang;
+                        $nearestMaxRadius = $maxRadius;
+                    }
+                }
+
+                if ($hasCoordinateBranch && !$withinAnyBranch) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => "Lokasi SPV berada di luar radius cabang {$nearestBranchName} ({$nearestDist}m / maks {$nearestMaxRadius}m). Scan QR hanya diizinkan di area cabang yang diizinkan.",
+                    ], 422);
                 }
             }
             $lokasiCabang = $spvLokasi;
@@ -353,7 +387,7 @@ class QrPresensiController extends Controller
             'nama' => $karyawan->nama_karyawan,
             'jabatan' => $karyawan->nama_jabatan ?? '-',
             'departemen' => $karyawan->nama_dept ?? '-',
-            'cabang' => $karyawan->nama_cabang ?? '-',
+            'cabang' => $matchedCabangName,
             'foto' => $photoUrl,
             'type' => $type,
             'type_label' => self::VALID_TYPES[$type],

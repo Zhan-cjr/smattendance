@@ -7,6 +7,8 @@
     <meta name="theme-color" content="{{ $t['primary'] }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/assets/img/icons/pwa/icon-180x180.png">
     <title>@yield('title')</title>
 
     <script>
@@ -209,5 +211,12 @@
     @endif
 
     @stack('myscript')
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').catch(function() {});
+            });
+        }
+    </script>
 </body>
 </html>
