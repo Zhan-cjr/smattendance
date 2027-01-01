@@ -18,4 +18,9 @@ class Cabang extends Model
     {
         return $this->belongsToMany(User::class, 'user_cabang_access', 'kode_cabang', 'user_id', 'kode_cabang', 'id');
     }
+
+    public function karyawan()
+    {
+        return $this->hasMany(Karyawan::class, 'kode_cabang', 'kode_cabang');
+    }
 }
