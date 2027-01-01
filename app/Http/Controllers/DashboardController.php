@@ -377,6 +377,7 @@ class DashboardController extends Controller
             $data['umur'] = $umur;
 
             // Cek Notifikasi Kontrak Berakhir (H-30)
+            $today = Carbon::now(config('app.timezone'));
             $kontrak = DB::table('kontrak')
                 ->where('nik', $userkaryawan->nik)
                 ->where('status_kontrak', '1')

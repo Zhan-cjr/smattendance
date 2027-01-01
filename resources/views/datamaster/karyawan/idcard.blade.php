@@ -1011,7 +1011,7 @@
                                 <tr>
                                     <td class="info-td-label">ID No / NIK</td>
                                     <td class="info-td-sep">:</td>
-                                    <td class="info-td-val info-td-nik">{{ $karyawan->nik }}</td>
+                                    <td class="info-td-val info-td-nik">{{ !empty($karyawan->nik_show) ? $karyawan->nik_show : $karyawan->nik }}</td>
                                 </tr>
                                 <tr>
                                     <td class="info-td-label">Departemen</td>
