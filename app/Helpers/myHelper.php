@@ -834,17 +834,24 @@ function hitungPotonganIstirahat($istirahat_in, $istirahat_out, $jam_awal_istira
         $akhir = strtotime($istirahat_out);
         $durasi_riil = $akhir - $awal;
 
-        // Use the date from istirahat_in to build the scheduled timestamps
-        $tgl = date('Y-m-d', $awal);
-        $awal_skd = strtotime($tgl . ' ' . $jam_awal_istirahat);
-        $akhir_skd = strtotime($tgl . ' ' . $jam_akhir_istirahat);
-        
-        // Handle if scheduled break ends on next day (rare but possible)
-        if ($akhir_skd < $awal_skd) {
-             $akhir_skd = strtotime($tgl . ' ' . $jam_akhir_istirahat . ' +1 day');
-        }
+        // Default rule: Friday 90 minutes (5400s), other days 60 minutes (3600s)
+        $isFriday = (date('N', $awal) == 5);
+        $defaultDurasi = $isFriday ? 5400 : 3600;
+        $durasi_skd = $defaultDurasi;
 
-        $durasi_skd = $akhir_skd - $awal_skd;
+        if (!empty($jam_awal_istirahat) && !empty($jam_akhir_istirahat)) {
+            $tgl = date('Y-m-d', $awal);
+            $awal_skd = strtotime($tgl . ' ' . $jam_awal_istirahat);
+            $akhir_skd = strtotime($tgl . ' ' . $jam_akhir_istirahat);
+
+            if ($akhir_skd < $awal_skd) {
+                $akhir_skd = strtotime($tgl . ' ' . $jam_akhir_istirahat . ' +1 day');
+            }
+            $scheduled = $akhir_skd - $awal_skd;
+            if ($scheduled > 0) {
+                $durasi_skd = max($scheduled, $defaultDurasi);
+            }
+        }
 
         if ($durasi_riil > $durasi_skd) {
             $selisih = $durasi_riil - $durasi_skd;

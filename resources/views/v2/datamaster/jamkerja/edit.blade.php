@@ -1,3 +1,8 @@
+@php
+    $themeColor1 = $general_setting->theme_color_1 ?? '#0a5c41';
+    $themeColor2 = $general_setting->theme_color_2 ?? '#117956';
+@endphp
+
 <form action="{{ route('jamkerja.update', Crypt::encrypt($jamkerja->kode_jam_kerja)) }}" method="POST" id="formJamKerjaEditV2" class="space-y-4" novalidate>
     @csrf
     @method('PUT')

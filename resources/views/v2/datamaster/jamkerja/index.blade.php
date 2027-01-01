@@ -346,7 +346,11 @@
             $("#modalV2Subtitle").text("Perbarui aturan jam kerja, istirahat, dan lintas hari");
             modalInstance.show();
             showLoadingSpinner();
-            $("#loadmodalV2JamKerja").load('/jamkerja/' + kode_jam_kerja + '/edit');
+            $("#loadmodalV2JamKerja").load("{{ url('/jamkerja') }}/" + encodeURIComponent(kode_jam_kerja) + "/edit", function(response, status, xhr) {
+                if (status === "error") {
+                    $("#loadmodalV2JamKerja").html('<div class="p-4 text-center text-xs font-semibold text-rose-600">Gagal memuat formulir edit (' + xhr.status + ' ' + xhr.statusText + ').</div>');
+                }
+            });
         });
 
         // SweetAlert2 Confirmation for Delete

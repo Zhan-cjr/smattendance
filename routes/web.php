@@ -69,6 +69,9 @@ use Spatie\Permission\Models\Role;
 /* |-------------------------------------------------------------------------- | Web Routes |-------------------------------------------------------------------------- | | Here is where you can register web routes for your application. These | routes are loaded by the RouteServiceProvider and all of them will | be assigned to the "web" middleware group. Make something great! | */
 
 Route::middleware('guest')->group(function () {
+    Route::post('/login-wa-help', [App\Http\Controllers\Auth\LoginWaHelpController::class, 'sendHelp'])
+        ->middleware('throttle:10,1')
+        ->name('login.wa_help');
     Route::get('/', function () {
             $agent = new \Jenssegers\Agent\Agent();
             $isV2 = function_exists('get_admin_theme') && get_admin_theme() === 'v2';

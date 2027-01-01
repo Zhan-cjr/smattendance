@@ -183,9 +183,9 @@
                         <div class="space-y-1.5">
                             <div class="flex items-center justify-between">
                                 <label for="password" class="text-xs font-bold text-slate-700">Password</label>
-                                <a href="javascript:void(0)" onclick="alert('Silakan hubungi bagian HRD / Administrator untuk bantuan reset password.')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800">
+                                <button type="button" onclick="openWaHelpModal()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
                                     Lupa Password?
-                                </a>
+                                </button>
                             </div>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -234,12 +234,12 @@
                             <i class="ti ti-nfc text-base text-slate-600"></i>
                             <span>Presensi Scan RFID</span>
                         </a>
-                        <a href="https://wa.me/6285861094485?text=Halo%20Admin%20ZhanSoft%2C%20saya%20butuh%20bantuan%20terkait%20login%20aplikasi%20SMATT3"
-                           target="_blank"
-                           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition">
+                        <button type="button"
+                                onclick="openWaHelpModal()"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition cursor-pointer">
                             <i class="ti ti-brand-whatsapp text-base text-emerald-600"></i>
-                            <span>Get Help (WhatsApp)</span>
-                        </a>
+                            <span>Bantuan WhatsApp</span>
+                        </button>
                     </div>
 
                     <div class="mt-3 pt-2.5 border-t border-slate-100 text-center text-[11px] text-slate-500">
@@ -261,8 +261,53 @@
         <a href="https://www.instagram.com/amn4ll/?utm_source=ig_web_button_share_sheet" target="_blank" class="text-white font-bold hover:underline">ZhanSoft - Amnal</a>
     </footer>
 
+    <!-- WhatsApp Help Modal (Kirim Info Akun via WA Gateway) -->
+    <div id="waHelpModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center px-4">
+        <div class="w-full max-w-sm rounded-2xl bg-white text-slate-800 p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="ti ti-brand-whatsapp text-lg text-emerald-600"></i>
+                        <span>Bantuan Login WhatsApp</span>
+                    </h3>
+                    <p class="text-[11.5px] text-slate-500 mt-1">Masukkan nomor WhatsApp terdaftar. ID Karyawan &amp; info akun akan dikirim otomatis oleh WA Gateway.</p>
+                </div>
+                <button type="button" onclick="closeWaHelpModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+                    <i class="ti ti-x text-lg"></i>
+                </button>
+            </div>
+            <form id="waHelpForm" class="space-y-3">
+                <div>
+                    <label for="waHelpPhone" class="text-xs font-bold text-slate-700 block mb-1">Nomor WhatsApp Terdaftar</label>
+                    <input type="tel" id="waHelpPhone" placeholder="Contoh: 081234567890" required
+                           class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600">
+                </div>
+                <div id="waHelpAlert" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+                <button type="submit" id="btnSendWaHelp"
+                        class="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+                    <span>Kirim Info Akun ke WhatsApp</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Password visibility toggle script & icon render -->
     <script>
+        function openWaHelpModal() {
+            const modal = document.getElementById('waHelpModal');
+            const alertBox = document.getElementById('waHelpAlert');
+            if (alertBox) alertBox.classList.add('hidden');
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('waHelpPhone');
+                if (inp) inp.focus();
+            }, 80);
+        }
+
+        function closeWaHelpModal() {
+            const modal = document.getElementById('waHelpModal');
+            if (modal) modal.classList.add('hidden');
+        }
         document.addEventListener('DOMContentLoaded', function() {
             // Password Show/Hide Toggle
             const btnToggle = document.getElementById('btnTogglePassword');
@@ -301,6 +346,48 @@
                         heroTextEl.classList.add('opacity-100', 'translate-y-0');
                     }, 400);
                 }, 3800);
+            }
+
+            const waHelpForm = document.getElementById('waHelpForm');
+            if (waHelpForm) {
+                waHelpForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const phone = document.getElementById('waHelpPhone').value.trim();
+                    const btn = document.getElementById('btnSendWaHelp');
+                    const alertBox = document.getElementById('waHelpAlert');
+
+                    btn.disabled = true;
+                    btn.textContent = 'Mengirim...';
+                    alertBox.classList.add('hidden');
+
+                    try {
+                        const res = await fetch(`{{ route('login.wa_help') }}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                            },
+                            body: JSON.stringify({ no_hp: phone })
+                        });
+                        const data = await res.json();
+                        alertBox.classList.remove('hidden');
+                        if (res.ok && data.status) {
+                            alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700';
+                            alertBox.textContent = data.message;
+                        } else {
+                            alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
+                            alertBox.textContent = data.message || 'WA Gateway sedang bermasalah. Silakan hubungi Admin Pusat untuk kendalanya.';
+                        }
+                    } catch (err) {
+                        alertBox.classList.remove('hidden');
+                        alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
+                        alertBox.textContent = 'WA Gateway sedang bermasalah/tidak dapat dihubungi. Silakan hubungi Admin Pusat untuk kendalanya.';
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = 'Kirim Info Akun ke WhatsApp';
+                    }
+                });
             }
         });
     </script>

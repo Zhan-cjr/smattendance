@@ -469,7 +469,7 @@
                     </div>
 
                     <!-- Row 2: Attendance Metrics (Dotted Divider, Clean & Seamless) -->
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-2.5 gap-x-3 pt-2 items-center divide-y sm:divide-y-0 sm:divide-x divide-dashed divide-slate-200">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-y-2.5 gap-x-3 pt-2 items-center divide-y sm:divide-y-0 sm:divide-x divide-dashed divide-slate-200">
                         
                         <!-- 1. Jadwal Shift -->
                         <div class="flex items-center gap-2 px-1">
@@ -542,6 +542,52 @@
                                         @if ($pulangcepat > 0)
                                             <span class="text-[8.5px] font-bold text-rose-600 bg-rose-50 px-1 py-0.2 rounded border border-rose-100">
                                                 -{{ $pulangcepat }}j
+                                            </span>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-[11px] font-bold text-slate-400 block mt-0.5 leading-none">-</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- 3b. Istirahat (60m, Jumat 90m) -->
+                        @php
+                            $tglIst = $d->tanggal_presensi ?? $tanggal ?? date('Y-m-d');
+                            $batasIstMenit = \Carbon\Carbon::parse($tglIst)->isFriday() ? 90 : 60;
+                            $durasiIstMenit = null;
+                            $telatIstMenit = 0;
+                            if (!empty($d->istirahat_in) && !empty($d->istirahat_out)) {
+                                $durasiIstMenit = max(0, (int) floor((strtotime($d->istirahat_out) - strtotime($d->istirahat_in)) / 60));
+                                if ($durasiIstMenit > $batasIstMenit) {
+                                    $telatIstMenit = $durasiIstMenit - $batasIstMenit;
+                                }
+                            }
+                        @endphp
+                        <div class="flex items-center gap-2 px-1 sm:pl-3 pt-2 sm:pt-0">
+                            <div class="w-6 h-6 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-[11px] shrink-0">
+                                <i class="ti ti-cup"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <span class="text-[9px] font-bold text-slate-400 block uppercase tracking-wider leading-none">Istirahat</span>
+                                @if (!empty($d->istirahat_in))
+                                    <div class="flex items-center gap-1 flex-wrap mt-0.5 leading-none">
+                                        <span class="font-bold text-slate-800 text-[11px] font-mono">
+                                            {{ date('H:i', strtotime($d->istirahat_in)) }}-{{ !empty($d->istirahat_out) ? date('H:i', strtotime($d->istirahat_out)) : '...' }}
+                                        </span>
+                                        @if ($durasiIstMenit !== null)
+                                            @if ($telatIstMenit > 0)
+                                                <span class="text-[8.5px] font-extrabold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
+                                                    Telat +{{ $telatIstMenit }}m
+                                                </span>
+                                            @else
+                                                <span class="text-[8.5px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                                                    Tepat ({{ $durasiIstMenit }}m)
+                                                </span>
+                                            @endif
+                                        @else
+                                            <span class="text-[8.5px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                                                Berlangsung
                                             </span>
                                         @endif
                                     </div>

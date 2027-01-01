@@ -567,12 +567,12 @@
                             <label for="password" class="text-[11.5px] font-bold text-slate-300">
                                 Kata Sandi
                             </label>
-                            <a href="https://wa.me/6285861094485?text=Halo%20Admin%20ZhanSoft%2C%20saya%20lupa%20password%20akun%20aplikasi%20SMATT3"
-                               target="_blank"
-                               class="text-[11px] font-bold hover:underline"
-                               style="color: var(--lamp-glow);">
+                            <button type="button"
+                                    onclick="openWaHelpModal()"
+                                    class="text-[11px] font-bold hover:underline cursor-pointer"
+                                    style="color: var(--lamp-glow);">
                                 Lupa Password?
-                            </a>
+                            </button>
                         </div>
                         <div class="input-group-lamp">
                             <input type="password"
@@ -624,16 +624,47 @@
                     <div class="flex-grow border-t border-white/10"></div>
                 </div>
 
-                <!-- WhatsApp Help Button -->
-                <a href="https://wa.me/6285861094485?text=Halo%20Admin%20ZhanSoft%2C%20saya%20butuh%20bantuan%20terkait%20login%20aplikasi%20SMATT3"
-                   target="_blank"
-                   class="btn-wa-help w-full py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-extrabold no-underline">
+                <!-- WhatsApp Help Button (Opsi B: WA Gateway Auto-Send) -->
+                <button type="button"
+                        onclick="openWaHelpModal()"
+                        class="btn-wa-help w-full py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-extrabold cursor-pointer">
                     <i class="fa-brands fa-whatsapp text-base text-[#25D366]"></i>
-                    <span>Get Help (Hubungi WhatsApp)</span>
-                </a>
+                    <span>Bantuan Login via WhatsApp</span>
+                </button>
             </div>
         </div>
     </main>
+
+    <!-- WhatsApp Help Modal (Kirim Info Akun via WA Gateway) -->
+    <div id="waHelpModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center px-5">
+        <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-white/15 p-5 shadow-2xl space-y-4 text-left">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-lg text-[#25D366]"></i>
+                        <span>Bantuan Login WhatsApp</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400 mt-1">Masukkan nomor WhatsApp yang terdaftar di data karyawan. ID &amp; info akun akan dikirim otomatis.</p>
+                </div>
+                <button type="button" onclick="closeWaHelpModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+                    <i class="ti ti-x text-lg"></i>
+                </button>
+            </div>
+
+            <form id="waHelpForm" class="space-y-3">
+                <div>
+                    <label for="waHelpPhone" class="text-[11px] font-bold text-slate-300 block mb-1">Nomor WhatsApp Terdaftar</label>
+                    <input type="tel" id="waHelpPhone" placeholder="Contoh: 081234567890" required
+                           class="w-full h-11 px-3.5 rounded-xl bg-white/5 border border-white/15 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                </div>
+                <div id="waHelpAlert" class="hidden p-3 rounded-xl text-[11.5px] font-semibold"></div>
+                <button type="submit" id="btnSendWaHelp"
+                        class="w-full h-10 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+                    <span>Kirim Info Akun ke WhatsApp</span>
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- FOOTER -->
     <footer class="safe-bottom px-5 pt-2 pb-3 text-center relative z-10">
@@ -978,6 +1009,64 @@
                     .catch(function(err) {
                         console.log('SW registration error:', err);
                     });
+            });
+        }
+
+        function openWaHelpModal() {
+            const modal = document.getElementById('waHelpModal');
+            const alertBox = document.getElementById('waHelpAlert');
+            if (alertBox) alertBox.classList.add('hidden');
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('waHelpPhone');
+                if (inp) inp.focus();
+            }, 80);
+        }
+
+        function closeWaHelpModal() {
+            const modal = document.getElementById('waHelpModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        const waHelpForm = document.getElementById('waHelpForm');
+        if (waHelpForm) {
+            waHelpForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const phone = document.getElementById('waHelpPhone').value.trim();
+                const btn = document.getElementById('btnSendWaHelp');
+                const alertBox = document.getElementById('waHelpAlert');
+
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Mengirim...</span>';
+                alertBox.classList.add('hidden');
+
+                try {
+                    const res = await fetch(`{{ route('login.wa_help') }}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ no_hp: phone })
+                    });
+                    const data = await res.json();
+                    alertBox.classList.remove('hidden');
+                    if (res.ok && data.status) {
+                        alertBox.className = 'p-3 rounded-xl text-[11.5px] font-semibold bg-emerald-950/70 border border-emerald-700 text-emerald-200';
+                        alertBox.textContent = data.message;
+                    } else {
+                        alertBox.className = 'p-3 rounded-xl text-[11.5px] font-semibold bg-rose-950/70 border border-rose-700 text-rose-200';
+                        alertBox.textContent = data.message || 'WA Gateway sedang bermasalah. Silakan hubungi Admin Pusat untuk kendalanya.';
+                    }
+                } catch (err) {
+                    alertBox.classList.remove('hidden');
+                    alertBox.className = 'p-3 rounded-xl text-[11.5px] font-semibold bg-rose-950/70 border border-rose-700 text-rose-200';
+                    alertBox.textContent = 'WA Gateway sedang bermasalah/tidak dapat dihubungi. Silakan hubungi Admin Pusat untuk kendalanya.';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>Kirim Info Akun ke WhatsApp</span>';
+                }
             });
         }
     </script>
