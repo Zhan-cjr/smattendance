@@ -23,4 +23,9 @@ class Departemen extends Model
     {
         return $this->belongsToMany(ChecklistCheckpoint::class, 'checklist_checkpoint_departemen', 'kode_dept', 'checkpoint_id', 'kode_dept', 'id');
     }
+
+    public function karyawan()
+    {
+        return $this->hasMany(Karyawan::class, 'kode_dept', 'kode_dept');
+    }
 }
