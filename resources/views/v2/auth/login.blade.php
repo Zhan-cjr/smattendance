@@ -296,6 +296,15 @@
         function openWaHelpModal() {
             const modal = document.getElementById('waHelpModal');
             const alertBox = document.getElementById('waHelpAlert');
+            const btn = document.getElementById('btnSendWaHelp');
+            const form = document.getElementById('waHelpForm');
+            if (form) form.reset();
+            if (btn) {
+                btn.dataset.sent = '0';
+                btn.disabled = false;
+                btn.className = 'w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition';
+                btn.textContent = 'Kirim Info Akun ke WhatsApp';
+            }
             if (alertBox) alertBox.classList.add('hidden');
             if (modal) modal.classList.remove('hidden');
             setTimeout(() => {
@@ -352,8 +361,12 @@
             if (waHelpForm) {
                 waHelpForm.addEventListener('submit', async function(e) {
                     e.preventDefault();
-                    const phone = document.getElementById('waHelpPhone').value.trim();
                     const btn = document.getElementById('btnSendWaHelp');
+                    if (btn && btn.dataset.sent === '1') {
+                        closeWaHelpModal();
+                        return;
+                    }
+                    const phone = document.getElementById('waHelpPhone').value.trim();
                     const alertBox = document.getElementById('waHelpAlert');
 
                     btn.disabled = true;
@@ -375,15 +388,20 @@
                         if (res.ok && data.status) {
                             alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700';
                             alertBox.textContent = data.message;
+                            btn.dataset.sent = '1';
+                            btn.disabled = false;
+                            btn.className = 'w-full h-10 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition';
+                            btn.textContent = 'Tutup';
                         } else {
                             alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
                             alertBox.textContent = data.message || 'WA Gateway sedang bermasalah. Silakan hubungi Admin Pusat untuk kendalanya.';
+                            btn.disabled = false;
+                            btn.textContent = 'Kirim Info Akun ke WhatsApp';
                         }
                     } catch (err) {
                         alertBox.classList.remove('hidden');
                         alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
                         alertBox.textContent = 'WA Gateway sedang bermasalah/tidak dapat dihubungi. Silakan hubungi Admin Pusat untuk kendalanya.';
-                    } finally {
                         btn.disabled = false;
                         btn.textContent = 'Kirim Info Akun ke WhatsApp';
                     }
